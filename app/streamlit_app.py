@@ -1,5 +1,3 @@
-# app/streamlit_app.py
-
 import streamlit as st
 import pandas as pd
 import plotly.express as px
@@ -7,12 +5,10 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 from pathlib import Path
 
-# Настройка страницы
 st.set_page_config(page_title="Анализ качества вина", layout="wide")
-st.title("🍷 Анализ красного вина")
+st.title("Анализ красного вина")
 st.markdown("Данные о химических свойствах вина и оценке качества (от 0 до 10).")
 
-# Загрузка данных
 @st.cache_data
 def load_clean_data():
     base_dir = Path(__file__).parent.parent
@@ -22,7 +18,6 @@ def load_clean_data():
 
 df = load_clean_data()
 
-# Боковая панель с фильтрами (например, по качеству)
 st.sidebar.header("Фильтры")
 quality_filter = st.sidebar.slider("Качество (min – max)", 
                                    min_value=int(df['quality'].min()), 
@@ -30,7 +25,6 @@ quality_filter = st.sidebar.slider("Качество (min – max)",
                                    value=(int(df['quality'].min()), int(df['quality'].max())))
 filtered_df = df[(df['quality'] >= quality_filter[0]) & (df['quality'] <= quality_filter[1])]
 
-# Основные вкладки
 tab1, tab2, tab3, tab4 = st.tabs(["Данные", "Распределения", "Корреляции", "Попарные графики"])
 
 with tab1:
@@ -47,7 +41,6 @@ with tab2:
                                labels={'quality': 'Оценка', 'count': 'Количество'})
     st.plotly_chart(fig_quality, use_container_width=True)
 
-    # Выбор признака для гистограммы
     col = st.selectbox("Выберите признак для гистограммы", 
                        options=[c for c in filtered_df.columns if c != 'quality'])
     fig_hist = px.histogram(filtered_df, x=col, title=f"Гистограмма: {col}")
@@ -69,7 +62,6 @@ with tab4:
                              labels={col1: col1, col2: col2})
     st.plotly_chart(fig_scatter, use_container_width=True)
 
-    # Дополнительно: матрица рассеяния для нескольких признаков (только если не слишком много)
     st.subheader("Матрица рассеяния (первые 5 признаков)")
     cols_for_matrix = st.multiselect("Выберите признаки для матрицы (не более 6)", 
                                      options=[c for c in filtered_df.columns if c != 'quality'],

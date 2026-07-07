@@ -5,12 +5,10 @@ import numpy as np
 from pathlib import Path
 
 def load_data(file_path):
-    """Загрузка данных."""
     df = pd.read_csv(file_path, sep=';', decimal='.')
     return df
 
 def remove_duplicates(df):
-    """Удаление дубликатов."""
     initial = len(df)
     df = df.drop_duplicates()
     print(f"Удалено дубликатов: {initial - len(df)}")
@@ -32,17 +30,16 @@ def handle_outliers_iqr(df, columns, multiplier=1.5):
     return df
 
 def clean_data(df):
-    """Основная функция очистки."""
-    # 1. Удаление дубликатов
+    # удаление дубликатов
     df = remove_duplicates(df)
     
-    # 2. Удаление выбросов (все колонки кроме quality)
+    # удаление выбросов
     numeric_cols = df.select_dtypes(include=[np.number]).columns.tolist()
     if 'quality' in numeric_cols:
         numeric_cols.remove('quality')
     df = handle_outliers_iqr(df, numeric_cols)
     
-    # 3. Проверка пропусков
+    # проверка пропусков
     if df.isnull().sum().sum() > 0:
         print("Обнаружены пропуски, заполняем медианой")
         df = df.fillna(df.median())
@@ -50,7 +47,6 @@ def clean_data(df):
     return df
 
 def save_clean_data(df, output_path):
-    """Сохранение данных."""
     df.to_csv(output_path, index=False)
     print(f"Очищенные данные сохранены в {output_path}")
 
@@ -60,16 +56,13 @@ if __name__ == "__main__":
     raw_path = base_dir / "data" / "raw" / "winequality-red.csv"
     processed_path = base_dir / "data" / "processed" / "wine_clean.csv"
     
-    # Проверка существования файла
     if not raw_path.exists():
         print(f"Файл не найден: {raw_path}")
         exit(1)
     
-    # Создание папки processed
+    # на случай, если processed/ не создана
     processed_path.parent.mkdir(parents=True, exist_ok=True)
     
-    # Очистка
-    print("🚀 Начинаем очистку данных...")
     df_raw = load_data(raw_path)
     print(f"Исходное количество строк: {len(df_raw)}")
     
